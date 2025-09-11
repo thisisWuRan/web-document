@@ -3,6 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from '../auth.service';
+import { JwtPayload, AuthenticatedUser } from '../../types/auth.types';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -17,16 +18,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: any) {
+  async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
     const user = await this.authService.validateUser(payload.email, '');
     if (!user) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('用户不存在或已被禁用');
     }
+    
     return {
       userId: payload.sub,
       email: payload.email,
-      roles: payload.roles,
-      permissions: payload.permissions
+      name: user.name,
+      roles: payload.roles || [],
+      permissions: payload.permissions || []
     };
   }
 }

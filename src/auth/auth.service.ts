@@ -7,6 +7,12 @@ import { Role } from '../entities/role.entity';
 import { Permission } from '../entities/permission.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { 
+  JwtPayload, 
+  LoginResponse, 
+  UserRole, 
+  UserPermission 
+} from '../types/auth.types';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -21,20 +27,20 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(email: string, password: string): Promise<any> {
+  async validateUser(email: string, password: string): Promise<Omit<User, 'password'> | null> {
     const user = await this.userRepository.findOne({
       where: { email },
       relations: ['roles', 'roles.permissions'],
     });
 
     if (user && await bcrypt.compare(password, user.password)) {
-      const { password, ...result } = user;
+      const { password: _, ...result } = user;
       return result;
     }
     return null;
   }
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto): Promise<LoginResponse> {
     const user = await this.validateUser(loginDto.email, loginDto.password);
     if (!user) {
       throw new UnauthorizedException('邮箱或密码错误');
@@ -44,29 +50,22 @@ export class AuthService {
       throw new UnauthorizedException('账户已被禁用');
     }
 
-    const payload = { 
+    const payload: JwtPayload = { 
       email: user.email, 
       sub: user.id,
       roles: user.roles?.map(role => role.name) || [],
       permissions: this.extractPermissions(user.roles || [])
     };
 
+    const accessToken = this.jwtService.sign(payload);
+
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: accessToken,
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
-        roles: user.roles?.map(role => ({
-          id: role.id,
-          name: role.name,
-          permissions: role.permissions?.map(permission => ({
-            id: permission.id,
-            name: permission.name,
-            resource: permission.resource,
-            action: permission.action
-          }))
-        }))
+        roles: this.mapRolesToUserRoles(user.roles || [])
       }
     };
   }
@@ -122,6 +121,25 @@ export class AuthService {
     });
 
     return Array.from(permissions);
+  }
+
+  private mapRolesToUserRoles(roles: Role[]): UserRole[] {
+    return roles.map(role => ({
+      id: role.id,
+      name: role.name,
+      description: role.description,
+      permissions: this.mapPermissionsToUserPermissions(role.permissions || [])
+    }));
+  }
+
+  private mapPermissionsToUserPermissions(permissions: Permission[]): UserPermission[] {
+    return permissions.map(permission => ({
+      id: permission.id,
+      name: permission.name,
+      resource: permission.resource,
+      action: permission.action,
+      description: permission.description
+    }));
   }
 
   async createRole(name: string, description?: string, permissionIds?: number[]) {
