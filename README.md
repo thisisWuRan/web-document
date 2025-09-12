@@ -1,6 +1,21 @@
 # 权限管理系统 (RBAC)
 
-基于 NestJS + TypeORM + PostgreSQL 构建的企业级权限管理系统，采用 RBAC (Role-Based Access Control) 模型，提供完整的用户认证和权限管理功能。
+基于 NestJS + TypeORM + PostgreSQL + React 构建的企业级权限管理系统，采用 RBAC (Role-Based Access Control) 模型，提供完整的用户认证和权限管理功能。
+
+## 🎯 项目架构
+
+```
+web-document/
+├── backend/                 # NestJS 后端服务
+│   ├── src/                # 源代码
+│   ├── database/           # 数据库脚本
+│   └── dist/               # 编译输出
+├── frontend/               # React 前端应用
+│   ├── src/                # 源代码
+│   ├── public/             # 静态资源
+│   └── build/              # 构建输出
+└── docs/                   # 项目文档
+```
 
 ## 🚀 功能特性
 
@@ -14,6 +29,8 @@
 - ✅ **权限管理** - 灵活的权限配置系统
 
 ### 技术特性
+
+#### 后端技术栈
 - ✅ **NestJS 11.x** - 现代化的 Node.js 企业级框架
 - ✅ **TypeScript** - 类型安全的 JavaScript 超集
 - ✅ **TypeORM** - 强大的对象关系映射
@@ -25,6 +42,18 @@
 - ✅ **环境配置** - 灵活的配置管理
 - ✅ **类型安全** - 生产级 TypeScript 类型定义
 - ✅ **代码规范** - ESLint + Prettier 代码质量保证
+
+#### 前端技术栈
+- ✅ **React 18** - 现代化的用户界面库
+- ✅ **TypeScript** - 类型安全的开发体验
+- ✅ **Ant Design** - 企业级UI设计语言
+- ✅ **React Router** - 客户端路由管理
+- ✅ **Zustand** - 轻量级状态管理
+- ✅ **React Query** - 强大的数据获取和缓存
+- ✅ **React Hook Form** - 高性能表单处理
+- ✅ **Axios** - HTTP 客户端
+- ✅ **权限控制** - 基于角色的组件权限控制
+- ✅ **响应式设计** - 适配各种设备尺寸
 
 ## 📋 环境要求
 
@@ -41,13 +70,15 @@ git clone <repository-url>
 cd web-document
 ```
 
-### 2. 安装依赖
+### 2. 后端设置
+
+#### 安装后端依赖
 
 ```bash
 npm install
 ```
 
-### 3. 配置环境变量
+#### 配置环境变量
 
 复制环境变量示例文件：
 
@@ -74,7 +105,7 @@ NODE_ENV=development
 PORT=3000
 ```
 
-### 4. 数据库初始化
+#### 数据库初始化
 
 确保PostgreSQL服务正在运行，然后执行初始化脚本：
 
@@ -86,7 +117,7 @@ createdb -U postgres nestjs_db
 psql -U postgres -d nestjs_db -f database/init.sql
 ```
 
-### 5. 启动应用
+#### 启动后端服务
 
 ```bash
 # 开发模式（推荐）
@@ -97,11 +128,57 @@ npm run build
 npm run start:prod
 ```
 
-### 6. 访问应用
+### 3. 前端设置
 
-- **API服务**: http://localhost:3000
+#### 安装前端依赖
+
+```bash
+cd frontend
+npm install
+```
+
+#### 配置前端环境
+
+复制环境变量示例文件：
+
+```bash
+cp env.example .env
+```
+
+编辑 `.env` 文件，配置API地址：
+
+```env
+# React应用配置
+REACT_APP_API_URL=http://localhost:3000
+REACT_APP_TITLE=权限管理系统
+REACT_APP_VERSION=1.0.0
+
+# 开发环境配置
+GENERATE_SOURCEMAP=false
+FAST_REFRESH=true
+```
+
+#### 启动前端应用
+
+```bash
+# 开发模式
+npm start
+
+# 构建生产版本
+npm run build
+```
+
+### 4. 访问应用
+
+- **前端应用**: http://localhost:3001
+- **后端API**: http://localhost:3000
 - **API文档**: http://localhost:3000/api
 - **健康检查**: http://localhost:3000/health
+
+### 5. 默认账户
+
+- **管理员账户**: admin@example.com / admin123
+- **普通用户**: 可通过注册页面创建
 
 ## 🔐 权限模型
 
@@ -462,6 +539,8 @@ GET /api
 
 ## 🏗️ 项目结构
 
+### 后端结构 (NestJS)
+
 ```
 src/
 ├── auth/                    # 认证模块
@@ -504,9 +583,93 @@ src/
 └── main.ts              # 应用入口
 ```
 
+### 前端结构 (React)
+
+```
+frontend/
+├── public/                 # 静态资源
+│   ├── index.html         # HTML模板
+│   └── manifest.json      # PWA配置
+├── src/
+│   ├── components/        # 通用组件
+│   │   ├── Layout.tsx     # 布局组件
+│   │   ├── ProtectedRoute.tsx # 路由保护
+│   │   └── PermissionWrapper.tsx # 权限控制
+│   ├── pages/             # 页面组件
+│   │   ├── Login.tsx      # 登录页面
+│   │   ├── Register.tsx   # 注册页面
+│   │   ├── Dashboard.tsx  # 仪表板
+│   │   └── Users.tsx      # 用户管理
+│   ├── hooks/             # 自定义Hooks
+│   │   ├── useAuth.ts     # 认证相关Hooks
+│   │   └── useUsers.ts    # 用户管理Hooks
+│   ├── services/          # API服务
+│   │   └── api.ts         # API客户端
+│   ├── store/             # 状态管理
+│   │   ├── authStore.ts   # 认证状态
+│   │   └── userStore.ts   # 用户状态
+│   ├── types/             # 类型定义
+│   │   ├── auth.ts        # 认证类型
+│   │   └── common.ts      # 通用类型
+│   ├── utils/             # 工具函数
+│   │   └── permissions.ts # 权限工具
+│   ├── App.tsx            # 主应用组件
+│   ├── index.tsx          # 应用入口
+│   └── index.css          # 全局样式
+├── package.json           # 依赖配置
+├── tsconfig.json          # TypeScript配置
+└── .eslintrc.js          # ESLint配置
+```
+
+## 🎨 前端功能特性
+
+### 用户界面
+- ✅ **现代化设计** - 基于Ant Design的企业级UI组件
+- ✅ **响应式布局** - 适配桌面端和移动端设备
+- ✅ **主题定制** - 支持自定义主题色彩
+- ✅ **国际化支持** - 完整的中文界面
+
+### 认证功能
+- ✅ **用户登录** - 安全的JWT认证登录
+- ✅ **用户注册** - 完整的用户注册流程
+- ✅ **自动登录** - 基于Token的自动登录
+- ✅ **权限控制** - 基于角色的页面和组件权限控制
+
+### 用户管理
+- ✅ **用户列表** - 分页、搜索、排序的用户列表
+- ✅ **用户创建** - 表单验证的用户创建功能
+- ✅ **用户编辑** - 实时编辑用户信息
+- ✅ **用户删除** - 安全的用户删除确认
+- ✅ **状态管理** - 用户激活/禁用状态切换
+
+### 权限管理
+- ✅ **权限检查** - 组件级别的权限控制
+- ✅ **角色显示** - 用户角色和权限的可视化展示
+- ✅ **动态菜单** - 基于权限的动态菜单生成
+- ✅ **路由保护** - 受保护的路由访问控制
+
+### 技术特性
+- ✅ **TypeScript** - 完整的类型安全支持
+- ✅ **状态管理** - 基于Zustand的轻量级状态管理
+- ✅ **数据缓存** - React Query的数据获取和缓存
+- ✅ **表单处理** - React Hook Form的高性能表单
+- ✅ **错误处理** - 统一的错误处理和用户提示
+
 ## 🧪 测试权限功能
 
-### 1. 注册用户
+### 通过前端界面测试
+
+1. **访问前端应用**: http://localhost:3001
+2. **使用默认管理员账户登录**: admin@example.com / admin123
+3. **测试功能**:
+   - 查看仪表板统计信息
+   - 浏览用户管理页面
+   - 创建、编辑、删除用户
+   - 测试不同权限的访问控制
+
+### 通过API测试
+
+#### 1. 注册用户
 
 ```bash
 curl -X POST http://localhost:3000/auth/register \
@@ -518,7 +681,7 @@ curl -X POST http://localhost:3000/auth/register \
   }'
 ```
 
-### 2. 用户登录
+#### 2. 用户登录
 
 ```bash
 curl -X POST http://localhost:3000/auth/login \
@@ -531,7 +694,7 @@ curl -X POST http://localhost:3000/auth/login \
 
 保存返回的 `access_token`，用于后续API调用。
 
-### 3. 访问受保护的接口
+#### 3. 访问受保护的接口
 
 ```bash
 # 获取用户列表（需要users:read权限）
@@ -545,9 +708,11 @@ curl -X GET http://localhost:3000/auth/profile \
 
 ## 🔧 开发说明
 
-### 权限装饰器使用
+### 后端开发
 
-#### 1. 公开接口
+#### 权限装饰器使用
+
+##### 1. 公开接口
 ```typescript
 @Public()
 @Get('public-endpoint')
@@ -556,7 +721,7 @@ getPublicData() {
 }
 ```
 
-#### 2. 需要认证的接口
+##### 2. 需要认证的接口
 ```typescript
 @UseGuards(JwtAuthGuard)
 @Get('protected-endpoint')
@@ -565,7 +730,7 @@ getProtectedData() {
 }
 ```
 
-#### 3. 需要特定权限的接口
+##### 3. 需要特定权限的接口
 ```typescript
 @RequirePermissions('users:create')
 @Post('users')
@@ -574,12 +739,78 @@ createUser(@Body() createUserDto: CreateUserDto) {
 }
 ```
 
-#### 4. 获取当前用户信息
+##### 4. 获取当前用户信息
 ```typescript
 @Get('profile')
 getProfile(@CurrentUser() user: any) {
   return user;
 }
+```
+
+### 前端开发
+
+#### 权限控制组件使用
+
+##### 1. 基于权限显示组件
+```tsx
+import PermissionWrapper from '@/components/PermissionWrapper';
+
+<PermissionWrapper permission="users:create">
+  <Button type="primary">创建用户</Button>
+</PermissionWrapper>
+```
+
+##### 2. 基于角色显示组件
+```tsx
+<PermissionWrapper role="admin">
+  <Button type="primary">管理员功能</Button>
+</PermissionWrapper>
+```
+
+##### 3. 多权限检查
+```tsx
+<PermissionWrapper 
+  permissions={['users:create', 'users:update']} 
+  requireAll={false}
+>
+  <Button type="primary">用户操作</Button>
+</PermissionWrapper>
+```
+
+#### 状态管理使用
+
+##### 1. 认证状态
+```tsx
+import { useAuthStore } from '@/store/authStore';
+
+const { user, isAuthenticated, login, logout } = useAuthStore();
+```
+
+##### 2. 用户数据
+```tsx
+import { useUserStore } from '@/store/userStore';
+
+const { users, setUsers, addUser } = useUserStore();
+```
+
+#### API调用使用
+
+##### 1. 使用React Query Hooks
+```tsx
+import { useUsers, useCreateUser } from '@/hooks/useUsers';
+
+const { data: users, isLoading } = useUsers();
+const createUserMutation = useCreateUser();
+```
+
+##### 2. 直接API调用
+```tsx
+import { apiService } from '@/services/api';
+
+const handleLogin = async (loginData) => {
+  const response = await apiService.login(loginData);
+  // 处理响应
+};
 ```
 
 ### 数据库说明
@@ -591,10 +822,39 @@ getProfile(@CurrentUser() user: any) {
 
 ## 🚀 部署指南
 
+### 开发环境部署
+
+#### 1. 启动后端服务
+```bash
+# 在项目根目录
+npm run start:dev
+```
+
+#### 2. 启动前端服务
+```bash
+# 在frontend目录
+cd frontend
+npm start
+```
+
+### 生产环境部署
+
+#### 1. 构建后端
+```bash
+npm run build
+npm run start:prod
+```
+
+#### 2. 构建前端
+```bash
+cd frontend
+npm run build
+# 将build目录部署到Web服务器
+```
+
 ### Docker 部署
 
-创建 `Dockerfile`:
-
+#### 后端Dockerfile
 ```dockerfile
 FROM node:18-alpine
 
@@ -610,12 +870,28 @@ EXPOSE 3000
 CMD ["node", "dist/main"]
 ```
 
-创建 `docker-compose.yml`:
+#### 前端Dockerfile
+```dockerfile
+FROM node:18-alpine as build
 
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/nginx.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+#### Docker Compose
 ```yaml
 version: '3.8'
 services:
-  app:
+  backend:
     build: .
     ports:
       - "3000:3000"
@@ -625,6 +901,13 @@ services:
       - DB_PASSWORD=password
     depends_on:
       - postgres
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
 
   postgres:
     image: postgres:15
@@ -641,11 +924,20 @@ volumes:
 
 ### 生产环境配置
 
+#### 后端环境变量
 ```env
 NODE_ENV=production
 JWT_SECRET=your-production-secret-key
 DB_HOST=your-production-db-host
 DB_PASSWORD=your-production-db-password
+PORT=3000
+```
+
+#### 前端环境变量
+```env
+REACT_APP_API_URL=https://your-api-domain.com
+REACT_APP_TITLE=权限管理系统
+GENERATE_SOURCEMAP=false
 ```
 
 ## 🔒 安全建议
